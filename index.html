@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#11172e" />
+    <title>归途有回声｜游戏世界</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23ffe3a1' d='M5 30 59 6 37 57 27 37z'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./style.css?v=20260901-finale-life-scenes-v2" />
+  </head>
+  <body>
+    <main class="app-shell" id="appShell" data-backdrop="space" aria-live="polite">
+      <section class="sky-noise" aria-hidden="true"></section>
+      <section class="space-effects" aria-hidden="true"><i></i><i></i><i></i></section>
+      <header class="hud" aria-label="游戏状态">
+        <div class="brand"><span>归途有回声</span><strong>ECHOES ON THE WAY HOME</strong></div>
+        <div class="fragment-counter" id="fragmentCounter">回归碎片 <b>0</b></div>
+      </header>
+      <nav class="audio-controls" aria-label="声音设置">
+        <button type="button" id="musicToggle" class="needs-audio-unlock" aria-label="点击开启音乐" aria-pressed="true" title="点击开启背景音乐">♫<span>点击开启音乐</span></button>
+        <button type="button" id="sfxToggle" aria-label="音效：开" aria-pressed="true" title="游戏音效">◉<span>音效：开</span></button>
+        <label class="volume-control" title="背景音乐音量"><span>音量</span><input id="musicVolume" type="range" min="0" max="100" value="68" aria-label="背景音乐音量" /></label>
+      </nav>
+      <nav class="mobile-quick-controls" aria-label="手机快捷操作">
+        <button type="button" id="mobileMusicButton">♫<span>开启音乐</span></button>
+        <button type="button" id="mobileLandscapeButton">▭<span>请旋转手机</span></button>
+        <button type="button" id="mobileViewButton" aria-controls="mobileViewControls" aria-expanded="false">⌕<span>调整视野</span></button>
+      </nav>
+      <section class="mobile-view-controls hidden" id="mobileViewControls" data-mobile-view-controls data-zoom="100" data-locked="false" data-mode="fit" aria-label="游戏内部视野设置">
+        <div class="mobile-view-heading"><strong>游戏视野</strong><output id="viewZoomLabel" data-view-zoom-label>适配屏幕 · 100%</output></div>
+        <div class="mobile-view-actions">
+          <button type="button" id="viewZoomOutButton" data-view-action="zoom-out" aria-label="缩小游戏视野">－</button>
+          <button type="button" id="viewFitButton" data-view-action="fit">适配</button>
+          <button type="button" id="viewZoomInButton" data-view-action="zoom-in" aria-label="放大游戏视野">＋</button>
+          <button type="button" id="viewLockButton" data-view-action="lock" aria-pressed="false">锁定</button>
+        </div>
+        <p>锁定的是游戏内部画面大小；浏览器双指缩放和手机方向仍由你控制。</p>
+      </section>
+      <label>选择本地歌曲 <input id="localMusicFiles" type="file" accept="audio/*" multiple></label><audio id="bgmPlayer" preload="metadata" loop playsinline webkit-playsinline></audio>
+
+      <section class="rotate-overlay hidden" id="rotateOverlay" aria-label="横屏游玩提示">
+        <div class="rotate-card">
+          <div class="rotate-phone" aria-hidden="true">↻</div>
+          <strong>横过手机，世界会更完整</strong>
+          <p>角色、轨迹和操作区会自动展开为横屏布局。</p>
+          <button class="choice-button" id="rotateFullscreenButton" type="button">进入横屏游玩</button>
+          <button class="quiet-button" id="continuePortraitButton" type="button">暂时继续竖屏</button>
+        </div>
+      </section>
+
+      <section class="story-stage no-portrait" id="storyStage">
+        <div class="portrait-slot hidden" id="portraitSlot">
+          <figure class="system-portrait hidden" id="systemPortrait" tabindex="0" role="button" aria-label="和小时互动">
+            <img src="./assets/system-robot-runtime.webp" alt="漂浮在空间里的引路机器人小时" decoding="async" fetchpriority="high" />
+            <div class="robot-placeholder hidden" id="robotPlaceholder" aria-hidden="true">
+              <span class="robot-antenna"></span><span class="robot-head"><i></i><i></i></span><span class="robot-body"><b></b></span><span class="robot-hand left"></span><span class="robot-hand right"></span>
+            </div>
+            <span class="robot-reaction" id="robotReaction" aria-live="polite"></span>
+            <figcaption>小时 <small>点击它</small></figcaption>
+          </figure>
+          <figure class="system-portrait guardian-portrait hidden" id="guardianPortrait" tabindex="0" role="button" aria-label="和风信守望者互动">
+            <img alt="由折纸、信封与风带组成的风信守望者" />
+            <span class="robot-reaction" id="guardianReaction" aria-live="polite"></span>
+            <figcaption>风信守望者 <small>点击它</small></figcaption>
+          </figure>
+        </div>
+        <section class="story-card" id="storyCard">
+          <p class="chapter" id="storyChapter">序章｜陌生空间</p>
+          <p class="story-speaker" id="storySpeaker">旁白</p>
+          <h1 id="storyTitle">你在一片没有边界的空间里醒来。</h1>
+          <p class="story-copy" id="storyCopy">脚下没有地面，远处漂着微弱的光。这里不是你的房间，也不像任何你去过的地方。</p>
+          <p class="story-objective" id="storyObjective"><span>当前任务</span><strong>呼唤这个空间，找到回去的方法</strong></p>
+          <div class="choices" id="choices"></div>
+          <p class="story-control-hint" id="storyControlHint">点击对话卡可立即显示全文</p>
+        </section>
+      </section>
+
+      <section class="world-hub hidden" id="worldHub" aria-labelledby="worldHubTitle">
+        <div class="hub-heading"><p class="chapter">小时｜世界选择</p><h1 id="worldHubTitle">你想先回应哪一个世界？</h1><p>推荐按顺序体验，但你可以自由选择已经开放的入口。</p></div>
+        <div class="hub-progress" id="hubProgress" role="progressbar" aria-label="已恢复的游戏世界" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0">
+          <span><b id="hubProgressText">0 / 6 世界已回应</b><small id="hubProgressHint">推荐下一站：风信世界</small></span>
+          <div class="hub-progress-track" aria-hidden="true"><i id="hubProgressFill"></i></div>
+        </div>
+        <div class="world-grid">
+          <button class="world-card wind-card recommended" id="selectWindWorld" type="button"><img src="./assets/paper-flight-guardian-card.webp" alt="风信守望者" loading="lazy" decoding="async" fetchpriority="low" /><span><small>推荐起点 · 世界 01</small><strong>风信世界</strong><em>纸飞机弹射</em><b class="world-action">按顺序进入 →</b></span></button>
+          <button class="world-card fruit-card" id="selectFruitWorld" type="button"><img src="./assets/fruit-guardian-card.webp" alt="果雨庭院守护者" loading="lazy" decoding="async" fetchpriority="low" /><span><small>自由选择 · 世界 02</small><strong>果雨庭院</strong><em>滑动切割</em><b class="world-action">进入世界 →</b></span></button>
+          <button class="world-card merge-card" id="selectMergeWorld" type="button"><img src="./assets/merge-guardian-card.webp" alt="星灯工坊守护者星灯匠" loading="lazy" decoding="async" fetchpriority="low" /><span><small>自由选择 · 世界 03</small><strong>星灯工坊</strong><em>轻合成</em><b class="world-action">进入世界 →</b></span></button>
+          <button class="world-card bubble-card" id="selectWorld04" type="button"><img src="./assets/bubble-guardian-card.webp" alt="泡光迷城守护者泡光引路灵" loading="lazy" decoding="async" fetchpriority="low" /><span><small>自由选择 · 世界 04</small><strong>泡光迷城</strong><em>单人经典闯关</em><b class="world-action">进入世界 →</b></span></button>
+          <button class="world-card runner-card" id="selectRunnerWorld" type="button"><img src="./assets/runner-guardian-card.webp" alt="逐光长街守护者" loading="lazy" decoding="async" fetchpriority="low" /><span><small>自由选择 · 世界 05</small><strong>逐光长街</strong><em>横版跑酷</em><b class="world-action">进入世界 →</b></span></button>
+          <button class="world-card ocean-card" id="selectOceanWorld" type="button"><img src="./assets/ocean-guardian-card.webp" alt="潮线航路守护者" loading="lazy" decoding="async" fetchpriority="low" /><span><small>自由选择 · 世界 06</small><strong>潮线航路</strong><em>航海三跑道</em><b class="world-action">进入世界 →</b></span></button>
+        </div>
+        <button class="choice-button hidden" id="journeyHubButton" type="button">终章｜归途有回声</button>
+        <button class="quiet-button" id="closeWorldHub" type="button">返回系统对话</button>
+      </section>
+
+      <section class="game-panel hidden" id="gamePanel" aria-label="纸飞机弹射关卡">
+        <div class="game-topline">
+          <div><span class="label" id="stageLabel">风信世界 · 1 / 5</span><strong id="stageTitle">初识风向</strong></div>
+          <div class="goal" id="goalText">收集风印 0 / 3</div>
+          <div class="attempts" id="attemptText">纸飞机 × 3</div>
+        </div>
+        <canvas id="gameCanvas" width="960" height="540" aria-label="纸飞机弹射画面"></canvas>
+        <div class="game-tip" id="gameTip">按住纸飞机，向后拉动，松手发射。</div>
+        <div class="game-actions">
+          <button class="quiet-button" id="restartButton" type="button">重新试炼</button>
+          <button class="quiet-button" id="skipWindWorld" type="button">跳过当前世界</button>
+          <button class="assist-button" id="assistButton" type="button">呼叫系统援助</button>
+        </div>
+      </section>
+
+      <section class="game-panel fruit-panel hidden" id="fruitPanel" aria-label="果雨庭院切割关卡">
+        <div class="game-topline">
+          <div><span class="label" id="fruitStageLabel">果雨庭院 · 1 / 5</span><strong id="fruitStageTitle">第一场果雨</strong></div>
+          <div class="goal" id="fruitGoalText">切中 0 / 8</div>
+          <div class="attempts" id="fruitLifeText">漏果 0 / 3</div>
+        </div>
+        <canvas id="fruitCanvas" width="960" height="540" aria-label="滑动切割果实的画面"></canvas>
+        <div class="game-tip" id="fruitTip">按住并快速划过果实；避开深色影果。</div>
+        <div class="game-actions">
+          <button class="quiet-button" id="restartFruitButton" type="button">重试本小关</button>
+          <button class="quiet-button" id="skipFruitWorld" type="button">跳过当前世界</button>
+          <button class="assist-button" id="fruitAssistButton" type="button">呼叫系统援助</button>
+        </div>
+      </section>
+
+      <section class="game-panel merge-panel hidden" id="mergePanel" aria-label="星灯工坊合成关卡">
+        <div class="game-topline">
+          <div><span class="label" id="mergeStageLabel">星灯工坊 · 1 / 5</span><strong id="mergeStageTitle">拾起微光</strong></div>
+          <div class="goal" id="mergeGoalText">目标：星灯 2 阶</div>
+          <div class="attempts" id="mergeMoveText">步数 × 8</div>
+        </div>
+        <div class="merge-rule" id="mergeRuleText"><b>合成规则</b><span>同阶 n＋n，只会得到 n＋1 阶　·　不同阶不能合成</span><small>每次合成消耗 1 步；目标阶生成即登记一次交付，成品保留在原格；补牌只填空位，绝不会让已有星灯退阶。</small></div>
+        <div class="merge-board" id="mergeBoard" role="grid" aria-label="点击两个相同星片进行合成"></div>
+        <div class="game-tip" id="mergeTip">依次点击两个相同星片，把它们合成更明亮的星灯。</div>
+        <div class="game-actions">
+          <button class="quiet-button" id="restartMergeButton" type="button">重试本小关</button>
+          <button class="quiet-button" id="skipMergeWorld" type="button">跳过当前世界</button>
+          <button class="assist-button" id="mergeAssistButton" type="button">呼叫系统援助</button>
+        </div>
+      </section>
+
+      <section class="game-panel bubble-panel hidden" id="bubblePanel" aria-label="泡光迷城单人经典闯关">
+        <div class="game-topline">
+          <div><span class="label" id="bubbleStageLabel">泡光迷城 · 1 / 5</span><strong id="bubbleStageTitle">初入水巷</strong><small class="bubble-track-status" id="bubbleTrackStatus" aria-live="polite">♫ 泡光歌单 · 未选歌</small></div>
+          <div class="goal" id="bubbleGoalText">净化 0 / 1</div>
+          <div class="attempts" id="bubbleLifeText">回声生命 × 4</div>
+        </div>
+        <div class="bubble-play-layout">
+          <canvas id="bubbleCanvas" width="880" height="600" aria-label="在格状迷城移动、放置回响泡并净化电脑敌人"></canvas>
+          <div class="bubble-control-column">
+            <div class="bubble-jukebox" aria-label="泡光迷城局内歌单">
+              <span><small>泡光歌单</small><strong id="bubbleTrackControlLabel">未选歌</strong></span>
+              <button id="bubbleNextTrack" type="button" aria-label="播放下一首泡光迷城音乐">下一首</button>
+            </div>
+            <div class="bubble-controls" aria-label="泡泡对战操作">
+              <div class="bubble-dpad" aria-label="移动方向">
+                <button class="choice-button secondary" id="bubbleUpButton" type="button" aria-label="向上移动">↑</button>
+                <button class="choice-button secondary" id="bubbleLeftButton" type="button" aria-label="向左移动">←</button>
+                <button class="choice-button secondary" id="bubbleDownButton" type="button" aria-label="向下移动">↓</button>
+                <button class="choice-button secondary" id="bubbleRightButton" type="button" aria-label="向右移动">→</button>
+              </div>
+              <button class="choice-button bubble-place" id="bubblePlaceButton" type="button" aria-label="放置回响泡，键盘可按空格或回车">放置回响泡<small>Space / Enter</small></button>
+            </div>
+            <div class="game-tip" id="bubbleTip">方向键／WASD 或触控按钮移动；空格／Enter 放置回响泡。炸开木箱可找到六类原创道具。</div>
+            <div class="game-actions">
+              <button class="quiet-button" id="restartBubbleButton" type="button">重试本小关</button>
+              <button class="quiet-button" id="skipBubbleWorld" type="button">跳过当前世界</button>
+              <button class="assist-button" id="bubbleAssistButton" type="button">呼叫系统援助</button>
+            </div>
+            <details class="bubble-loadout" id="bubbleLoadout">
+              <summary><span>装束与道具</span><small id="bubbleLoadoutSummary">纸翼旅装 · 扩散 1 格 · 容量 1</small></summary>
+              <div class="bubble-loadout-content">
+                <div class="bubble-wardrobe" aria-label="自由换装">
+                  <div class="bubble-wardrobe-showcase" aria-live="polite">
+                    <i class="bubble-outfit-preview outfit-paper" id="bubbleOutfitPreview" aria-hidden="true"></i>
+                    <span><small>当前穿戴</small><strong id="bubbleOutfitName">纸翼旅装</strong><em id="bubbleOutfitCopy">把纸页与暖风穿在身上。</em></span>
+                  </div>
+                  <div class="bubble-wardrobe-options" role="list" aria-label="四套免费旅装">
+                    <button type="button" data-outfit="paper" aria-pressed="true"><i class="outfit-paper"></i><span><strong>纸翼旅装</strong><small>轻盈 · 暖金</small></span></button>
+                    <button type="button" data-outfit="starlight" aria-pressed="false"><i class="outfit-starlight"></i><span><strong>星灯斗篷</strong><small>星夜 · 深紫</small></span></button>
+                    <button type="button" data-outfit="tide" aria-pressed="false"><i class="outfit-tide"></i><span><strong>潮线水手</strong><small>海风 · 雾青</small></span></button>
+                    <button type="button" data-outfit="coral" aria-pressed="false"><i class="outfit-coral"></i><span><strong>珊瑚围巾</strong><small>珊瑚 · 暖橙</small></span></button>
+                  </div>
+                  <p class="bubble-wardrobe-note">四套旅装均可免费、随时切换；只改变外观，不影响能力。</p>
+                </div>
+                <section class="bubble-loadout-section" aria-labelledby="bubbleAbilityTitle">
+                  <header><strong id="bubbleAbilityTitle">本局能力</strong><small>拾取道具后实时更新</small></header>
+                  <div class="bubble-statusbar" id="bubbleStatusBar" aria-label="泡光能力状态" aria-live="polite">
+                    <span id="bubbleRangeStatus"><i aria-hidden="true">↔</i>扩散 <b>1 格</b></span>
+                    <span id="bubbleCapacityStatus"><i aria-hidden="true">◎</i>容量 <b>1 / 1</b></span>
+                    <span id="bubbleGloveStatus" data-active="false"><i aria-hidden="true">⇢</i>手套 <b>未获得</b></span>
+                    <span id="bubbleShieldStatus" data-active="false"><i aria-hidden="true">◇</i>护盾 <b>未点亮</b></span>
+                  </div>
+                </section>
+                <section class="bubble-loadout-section" aria-labelledby="bubblePickupTitle">
+                  <header><strong id="bubblePickupTitle">水巷拾取物</strong><small>破坏木箱后可能出现</small></header>
+                  <div class="bubble-pickup-legend" aria-label="六类泡光道具">
+                    <span data-pickup="range"><i aria-hidden="true">↔</i>水纹棱镜</span>
+                    <span data-pickup="capacity"><i aria-hidden="true">◎</i>回响线轴</span>
+                    <span data-pickup="life"><i aria-hidden="true">♥</i>回声心灯</span>
+                    <span data-pickup="shield"><i aria-hidden="true">◇</i>月港薄盾</span>
+                    <span data-pickup="glove"><i aria-hidden="true">⇢</i>推泡手套</span>
+                    <span data-pickup="teleport"><i aria-hidden="true">✦</i>折光毯</span>
+                  </div>
+                </section>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="game-panel runner-panel hidden" id="runnerPanel" aria-label="逐光长街横版跑酷关卡">
+        <div class="game-topline">
+          <div><span class="label" id="runnerStageLabel">逐光长街 · 1 / 5</span><strong id="runnerStageTitle">第一盏路灯</strong></div>
+          <div class="goal" id="runnerGoalText">距终点 187m · 路程 0%</div>
+          <div class="attempts" id="runnerLifeText">护光 × 3</div>
+        </div>
+        <canvas id="runnerCanvas" width="960" height="540" aria-label="角色沿有限长街持续向右前进，越过矮障、地刺与短断崖，登上高台并抵达归家光门；短按跳跃，长按下滑"></canvas>
+        <div class="runner-controls" aria-label="跑酷操作">
+          <button class="choice-button" id="runnerJumpButton" type="button">跳跃</button>
+          <button class="choice-button secondary" id="runnerSlideButton" type="button">下滑</button>
+        </div>
+        <div class="game-tip">短按跳过矮障、地刺与短断崖；长按避开高障；发光高台可以跃上。电脑空格与手机画布都支持短按／长按。</div>
+        <div class="game-actions"><button class="quiet-button" id="restartRunnerButton" type="button">重试本小关</button><button class="quiet-button" id="skipRunnerWorld" type="button">跳过当前世界</button><button class="assist-button" id="runnerAssistButton" type="button">呼叫系统援助</button></div>
+      </section>
+
+      <section class="game-panel ocean-panel hidden" id="oceanPanel" aria-label="潮线航路三跑道跑酷关卡">
+        <div class="game-topline"><div><span class="label" id="oceanStageLabel">潮线航路 · 1 / 5</span><strong id="oceanStageTitle">离港</strong></div><div class="goal" id="oceanGoalText">航程 0%</div><div class="attempts" id="oceanLifeText">船灯 × 3</div></div>
+        <canvas id="oceanCanvas" width="720" height="960" aria-label="两道暗流封路时左右换道，整排浪障需要跳跃，整排低帆需要下滑"></canvas>
+        <div class="ocean-controls"><button class="choice-button secondary" id="oceanLeftButton" type="button">左移</button><button class="choice-button" id="oceanJumpButton" type="button">跳跃</button><button class="choice-button secondary" id="oceanRightButton" type="button">右移</button><button class="choice-button secondary" id="oceanSlideButton" type="button">下滑</button></div>
+        <div class="game-tip">暗流：左右换道；浪障：上滑或短按空格跳跃；低帆：下滑、按 ↓，或长按空格俯身。每种操作都有专属场景。</div>
+        <div class="game-actions"><button class="quiet-button" id="restartOceanButton" type="button">重试本小关</button><button class="quiet-button" id="skipOceanWorld" type="button">跳过当前世界</button><button class="assist-button" id="oceanAssistButton" type="button">呼叫系统援助</button></div>
+      </section>
+
+      <section class="assist-overlay hidden" id="assistOverlay" role="dialog" aria-modal="true" aria-labelledby="assistTitle">
+        <div class="assist-card">
+          <div class="assist-robot" aria-hidden="true"><span></span><i></i><i></i></div>
+          <p class="chapter">系统｜无代价援助</p>
+          <h2 id="assistTitle">「卡住并不代表故事必须停在这里。」</h2>
+          <p class="story-copy" id="assistCopy"></p>
+          <div class="choices">
+            <button class="choice-button" id="acceptAssist" type="button">接受校准，跳过本小关</button>
+            <button class="choice-button secondary" id="declineAssist" type="button">我想再试一次</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="result-card hidden" id="resultCard">
+        <img class="result-portrait hidden" id="resultPortrait" alt="当前世界守护者" tabindex="0" role="button" aria-label="点击与当前世界守护者互动" />
+        <span class="result-guardian-reaction" id="resultGuardianReaction" aria-live="polite"></span>
+        <img class="final-system-portrait" id="finalSystemPortrait" src="./assets/final-system-portrait-runtime.webp" alt="小时捧着六枚回归碎片，指向归途之门" loading="lazy" decoding="async" fetchpriority="low" />
+        <p class="chapter" id="resultChapter">试炼完成</p>
+        <h2 id="resultTitle"></h2>
+        <p class="story-copy" id="resultCopy"></p>
+        <div class="choices" id="resultChoices"></div>
+      </section>
+
+      <section class="finale-stage hidden" id="finaleStage" data-beat="0" data-theme="fragments" aria-labelledby="finaleTitle">
+        <div class="finale-atmosphere" aria-hidden="true">
+          <div class="finale-lanterns">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </div>
+          <div class="finale-fragments" id="finaleFragments">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <div class="finale-theme-particles finale-theme-particles--wind"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-theme-particles finale-theme-particles--fruit"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-theme-particles finale-theme-particles--merge"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-theme-particles finale-theme-particles--bubble"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-theme-particles finale-theme-particles--runner"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-theme-particles finale-theme-particles--ocean"><i></i><i></i><i></i><i></i></div>
+          <div class="finale-door" id="finaleDoor"><span class="finale-door-light"></span><span class="finale-road"></span></div>
+        </div>
+
+        <button class="finale-threshold-button hidden" id="finaleThresholdButton" type="button" aria-label="走进光里">
+          <span class="finale-threshold-seal">
+            <span class="finale-threshold-kicker">门已开启</span>
+            <strong>走进光里</strong>
+            <span class="finale-threshold-arrow" aria-hidden="true">→</span>
+          </span>
+        </button>
+
+        <div class="finale-ensemble" id="finaleEnsemble" aria-label="小时与六位世界守护者">
+          <figure class="finale-portrait finale-portrait--hour" data-finale-role="hour" aria-hidden="true">
+            <img data-src="./assets/final-system-portrait-runtime.webp" alt="捧着六枚回归碎片的小时" decoding="async" /><figcaption>小时</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--wind" data-finale-role="wind" aria-hidden="true">
+            <img data-src="./assets/paper-flight-guardian-runtime.webp" alt="风信守望者" decoding="async" /><figcaption>风信守望者</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--fruit" data-finale-role="fruit" aria-hidden="true">
+            <img data-src="./assets/fruit-guardian-runtime.webp" alt="果雨看守者" decoding="async" /><figcaption>果雨看守者</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--merge" data-finale-role="merge" aria-hidden="true">
+            <img data-src="./assets/merge-guardian-runtime.webp" alt="星灯匠" decoding="async" /><figcaption>星灯匠</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--bubble" data-finale-role="bubble" aria-hidden="true">
+            <img data-src="./assets/bubble-guardian-runtime.webp" alt="泡光引路灵" decoding="async" /><figcaption>泡光引路灵</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--runner" data-finale-role="runner" aria-hidden="true">
+            <img data-src="./assets/runner-guardian-runtime.webp" alt="路灯守望者" decoding="async" /><figcaption>路灯守望者</figcaption>
+          </figure>
+          <figure class="finale-portrait finale-portrait--ocean" data-finale-role="ocean" aria-hidden="true">
+            <img data-src="./assets/ocean-guardian-runtime.webp" alt="潮汐领航员" decoding="async" /><figcaption>潮汐领航员</figcaption>
+          </figure>
+        </div>
+
+        <article class="finale-copy-layer" id="finaleCopyLayer" tabindex="0" role="button" aria-label="终章文字，点击先补全文，再进入下一拍">
+          <p class="chapter" id="finaleChapter">终章｜六光归一</p>
+          <h1 id="finaleTitle">六枚碎片相触。</h1>
+          <p class="finale-speaker" id="finaleSpeaker">旁白</p>
+          <p class="finale-copy" id="finaleCopy" aria-live="polite"></p>
+          <p class="finale-progress"><span id="finaleBeatLabel">1 / 16</span><span id="finaleClickHint">点击文字区域：先补全文，再进入下一拍</span></p>
+          <div class="finale-actions" id="finaleFlowActions">
+            <button class="choice-button" id="finaleAdvanceButton" type="button">继续聆听</button>
+            <button class="choice-button secondary" id="finaleSkipButton" type="button">直接走向未来</button>
+          </div>
+          <div class="finale-actions hidden" id="finaleChoiceActions">
+            <button class="choice-button" id="finaleFutureButton" type="button">穿过门，回到现实</button>
+            <button class="choice-button secondary" id="finaleReplayButton" type="button">再和他们说一句</button>
+          </div>
+          <div class="finale-actions hidden" id="finaleEpilogueActions">
+            <button class="choice-button" id="finaleReturnButton" type="button">回到世界选择</button>
+            <button class="choice-button secondary" id="finaleReviewButton" type="button">回顾通关剧情</button>
+            <button class="choice-button secondary" id="finaleRestartButton" type="button">从序章重来</button>
+          </div>
+        </article>
+      </section>
+    </main>
+    <script type="module" src="./app.js?v=20260901-finale-life-scenes-v2"></script>
+  </body>
+</html>

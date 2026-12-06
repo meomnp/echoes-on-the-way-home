@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 640" role="img" aria-label="泡光引路灵临时几何立绘">
+  <defs>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9fff4"/><stop offset="1" stop-color="#6fcbd6"/></linearGradient>
+    <filter id="glow"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M154 438c-37 50-26 99 18 118m186-118c37 50 26 99-18 118" stroke="#ffb7d5" stroke-width="24"/>
+    <ellipse cx="256" cy="330" rx="139" ry="155" fill="url(#body)" stroke="#f7f2cf" stroke-width="12"/>
+    <path d="M164 222c12-70 61-117 92-117s80 47 92 117" fill="#2f3a77" stroke="#f5d27d" stroke-width="12"/>
+    <circle cx="256" cy="104" r="27" fill="#ffd76e" stroke="#fff2bb" stroke-width="10" filter="url(#glow)"/>
+    <ellipse cx="210" cy="315" rx="17" ry="25" fill="#1b315b"/><ellipse cx="302" cy="315" rx="17" ry="25" fill="#1b315b"/>
+    <path d="M225 366c22 22 40 22 62 0" stroke="#34527d" stroke-width="12"/>
+    <circle cx="256" cy="430" r="45" fill="#ffd76e" stroke="#fff2bb" stroke-width="12" filter="url(#glow)"/>
+    <circle cx="111" cy="369" r="50" fill="#7fe2dc" stroke="#ecfff5" stroke-width="10" opacity=".92"/>
+    <circle cx="401" cy="369" r="50" fill="#ff9fc7" stroke="#fff0f5" stroke-width="10" opacity=".92"/>
+  </g>
+</svg>
