@@ -2,6 +2,8 @@
 
 A browser-based HTML5 game inspired by childhood games. Explore six worlds, each built around a familiar mechanic, and collect six fragments to unlock the finale.
 
+[Play the game in your browser](https://echoes-on-the-way-home.pages.dev/)
+
 ## Run locally
 
 Serve the repository root with a static file server. For example, run `python -m http.server 4173`, then open [the game](http://localhost:4173/).
